@@ -7,14 +7,27 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; padding-bottom: 76px; background: #f4f8fc; color: #162944; font-family: Arial, "Malgun Gothic", sans-serif; }
-    header { padding: 16px 20px 20px; background: #0b3974; color: white; }
+    body { margin: 0; padding-bottom: 84px; background: linear-gradient(180deg, #eaf8fc 0%, #f7fbfd 42%, #eef7fb 100%); color: #162944; font-family: Arial, "Malgun Gothic", sans-serif; }
+    body.guide-open { overflow: hidden; }
+    .start-guide { position: fixed; z-index: 10000; inset: 0; overflow-y: auto; padding: 34px 20px 110px; color: white; background: linear-gradient(160deg, #06366f 0%, #087ca8 48%, #79d9df 100%); }
+    .start-guide::after { content: ''; position: fixed; z-index: -1; left: -10%; bottom: -50px; width: 120%; height: 190px; border-radius: 50% 50% 0 0; background: #e8fbff; opacity: .9; }
+    .guide-inner { max-width: 520px; margin: auto; }
+    .guide-logo { display: flex; align-items: center; gap: 10px; font-size: 42px; font-weight: 900; letter-spacing: -2px; }
+    .guide-logo-mark { display:inline-grid; place-items:center; width:50px; height:50px; border:3px solid #a8f5ff; border-radius:50%; color:#a8f5ff; font-size:28px; transform:rotate(-8deg); }
+    .guide-subtitle { margin: 10px 0 26px; color: #d9f8ff; font-size: 16px; }
+    .guide-card { margin: 12px 0; padding: 16px; border: 1px solid #ffffff55; border-radius: 17px; background: #ffffff1c; backdrop-filter: blur(5px); }
+    .guide-card b { display:block; margin-bottom:6px; font-size:16px; }
+    .guide-card p { margin: 0; color: #edfcff; font-size: 14px; line-height: 1.55; }
+    .guide-dots { display:inline-flex; gap:5px; margin-right:7px; vertical-align:middle; }
+    .guide-dots i { width:10px; height:10px; border-radius:50%; }
+    .start-button { width:100%; margin-top:22px; padding:16px; border:0; border-radius:14px; background:white; color:#076294; font:inherit; font-weight:800; font-size:17px; box-shadow:0 8px 20px #00345c55; }
+    header { padding: 16px 20px 20px; background: linear-gradient(120deg, #073b79, #087da2); color: white; box-shadow: inset 0 -4px 0 #73dce2; }
     .app-name { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -1px; color: #7ee0ff; }
     h1 { margin: 3px 0; }
-    main { max-width: 760px; margin: auto; padding: 16px; }
+    main { max-width: 760px; margin: auto; padding: 18px 16px 24px; }
     .screen { display: none; }
     .screen.on { display: block; }
-    #crowdMap, #routeMap { height: 360px; overflow: hidden; border-radius: 18px; }
+    #crowdMap, #routeMap { height: 360px; overflow: hidden; border: 3px solid white; border-radius: 18px; box-shadow: 0 9px 24px #19607a22; }
     .crowd-pin { width: 38px; height: 38px; border: 4px solid white; border-radius: 50% 50% 50% 0; box-shadow: 0 3px 10px #1236; transform: rotate(-45deg); }
     .crowd-pin.red { background: #ed4b46; }
     .crowd-pin.orange { background: #fa8b24; }
@@ -25,29 +38,32 @@
     .crowd-legend i { display: block; width: 11px; height: 11px; margin: 0 auto 3px; border-radius: 50%; }
     .crowd-legend i.crowd-pin { width: 11px; height: 11px; border: 0; border-radius: 50%; box-shadow: none; transform: none; }
     .crowd-note { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #eaf2fc; color: #405673; font-size: 12px; line-height: 1.5; }
-    .box, .result, .detail { margin-top: 14px; padding: 14px; border-radius: 15px; background: white; }
+    .box, .result, .detail { margin-top: 14px; padding: 16px; border: 1px solid #d9edf3; border-radius: 15px; background: white; box-shadow: 0 7px 20px #1f6d8620; }
     .field { margin: 12px 0; }
-    .field input, .field select { width: 100%; padding: 12px; border: 1px solid #ccd7e5; border-radius: 9px; font: inherit; }
-    .find { width: 100%; padding: 13px; border: 0; border-radius: 10px; background: #1667d9; color: white; font-weight: bold; }
-    .result { display: none; border-left: 5px solid #1667d9; }
+    .field input, .field select { width: 100%; padding: 12px; border: 1px solid #b8d6e0; border-radius: 9px; font: inherit; background:#fbfeff; }
+    .field input:focus, .field select:focus { outline: 3px solid #80dbe633; border-color:#118eb4; }
+    .find { width: 100%; padding: 14px; border: 0; border-radius: 10px; background: linear-gradient(90deg, #087fa5, #1268cb); color: white; font-weight: bold; box-shadow: 0 5px 12px #0c6da744; }
+    .result { display: none; border-left: 5px solid #12a7b4; }
     .calendar-controls { display:flex; gap:8px; margin:10px 0; }
-    .calendar-controls select { padding:10px; border:1px solid #ccd7e5; border-radius:9px; font:inherit; background:white; }
+    .calendar-controls select { padding:10px; border:1px solid #b8d6e0; border-radius:9px; font:inherit; background:white; }
     .festival-note { color:#607086; font-size:13px; margin:0 0 12px; }
     .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
     .weekday { text-align: center; color: #607086; font-size: 12px; }
-    .day { min-height: 74px; padding: 4px; border-radius: 8px; background: white; }
-    .event { border: 2px solid #2379dc; cursor: pointer; }
+    .day { min-height: 74px; padding: 4px; border-radius: 8px; background: white; box-shadow: 0 2px 7px #2f7d8b14; }
+    .event { border: 2px solid #26a9c4; cursor: pointer; }
     .event img { width: 100%; height: 40px; object-fit: cover; border-radius:4px; display:block; margin-top:3px; }
     .event-title { display:block; font-size:10px; color:#0c4f9f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .detail { display: none; }
     .detail.on { display: block; }
     .detail img { float: left; width: 120px; height: 150px; margin-right: 12px; border-radius: 8px; object-fit: cover; }
-    nav { position: fixed; z-index: 5000; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-around; padding: 12px; background: white; box-shadow: 0 -2px 10px #1233; }
-    nav button { border: 0; background: none; color: #708096; font: inherit; }
-    nav button.on { color: #1667d9; font-weight: bold; }
+    nav { position: fixed; z-index: 5000; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-around; padding: 10px 8px 12px; border-top: 3px solid #70dce1; background: #ffffffef; box-shadow: 0 -4px 16px #1233; backdrop-filter: blur(8px); }
+    nav button { flex:1; min-height:54px; border: 0; border-radius: 11px; background: none; color: #58758a; font: inherit; }
+    nav button.on { color: #075f94; font-weight: bold; background: #dff7fa; }
+    @media (max-width: 480px) { .day { min-height:64px; } .event img { height:32px; } .event-title { font-size:9px; } }
   </style>
 </head>
 <body>
+  <section id="startGuide" class="start-guide" aria-label="BUster 앱 사용 안내"><div class="guide-inner"><div class="guide-logo"><span class="guide-logo-mark">≈</span>BUster</div><p class="guide-subtitle">부산 축제 귀갓길 도우미</p><div class="guide-card"><b>🗺 혼잡도 확인</b><p>해수욕장 핀을 눌러 혼잡도를 확인하세요. <span class="guide-dots"><i style="background:#ed4b46"></i><i style="background:#fa8b24"></i><i style="background:#279557"></i></span>색상은 매우 혼잡부터 한산까지를 나타냅니다.</p></div><div class="guide-card"><b>🚌 귀갓길 찾기</b><p>현재 위치와 목적지를 입력한 뒤 버스·지하철·자가용·도보 중 이동 수단을 골라 예상 경로를 확인하세요.</p></div><div class="guide-card"><b>🗓 축제 일정 보기</b><p>연도와 월을 선택하고 날짜 속 포스터를 눌러 축제 예시 일정과 상세 설명을 확인하세요.</p></div><div class="guide-card"><b>안내</b><p>혼잡도와 축제 일정, 예상 시간은 앱 기능 시연을 위한 예시 정보입니다.</p></div><button id="startApp" class="start-button">BUster 시작하기</button></div></section>
   <header><p class="app-name">BUster</p><small>부산 축제 귀갓길 도우미</small><h1 id="pageTitle">해수욕장 혼잡도</h1></header>
   <main>
     <section id="crowd" class="screen on"><p>해수욕장 핀을 눌러 혼잡도를 확인하세요.</p><div id="crowdMap"></div><div class="crowd-legend"><span><i class="crowd-pin red"></i>80~100%<br>매우 혼잡</span><span><i class="crowd-pin orange"></i>60~79%<br>혼잡</span><span><i class="crowd-pin yellow"></i>40~59%<br>보통</span><span><i class="crowd-pin green"></i>20~39%<br>여유</span><span><i class="crowd-pin blue"></i>0~19%<br>한산</span></div><p class="crowd-note"><b>혼잡도 산정 예시</b> · 해수욕장 인근 인파, 교통편 이용량, 시간대를 함께 반영해 0~100%로 환산한 예시 수치입니다.</p></section>
@@ -57,6 +73,8 @@
   <nav><button data-screen="festival">▣<br>축제 일정</button><button class="on" data-screen="crowd">⌖<br>혼잡도</button><button data-screen="directions">⌁<br>길찾기</button></nav>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
+    document.body.classList.add('guide-open');
+    document.getElementById('startApp').onclick = () => { document.getElementById('startGuide').style.display='none'; document.body.classList.remove('guide-open'); };
     const beaches = [['송정',35.1796,129.1991,85],['해운대',35.1587,129.1604,72],['광안리',35.1531,129.1186,55],['송도',35.0754,129.0167,35],['다대포',35.0461,128.9664,18]];
     const crowdMap = L.map('crowdMap').setView([35.12,129.08],10);
     const routeMap = L.map('routeMap').setView([35.12,129.08],10);
