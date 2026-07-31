@@ -1,1 +1,76 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>부산 축제 귀갓길</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>*{box-sizing:border-box}body{margin:0;padding-bottom:80px;background:#f4f8fc;font-family:Arial,"Malgun Gothic";color:#162944}header{padding:22px;background:#0b3974;color:#fff}h1{margin:4px 0 0;font-size:24px}main{max-width:760px;margin:auto;padding:18px}#map{height:470px;border-radius:20px;overflow:hidden}.pin{width:40px;height:40px;border:4px solid #fff;border-radius:50%;background:#ff912d;display:grid;place-items:center;color:#fff}.info,.panel,.result{margin-top:14px;padding:15px;border-radius:17px;background:#fff}.info h2,.panel h2,.result h2{margin:0 0 6px}.info p,.panel p,.result p{margin:0;color:#617085;font-size:13px;line-height:1.5}nav{position:fixed;z-index:20;bottom:0;left:0;right:0;display:flex;justify-content:space-around;padding:13px;background:#fff;box-shadow:0 -3px 12px #1233}nav button{border:0;background:none;font:inherit;font-size:12px;font-weight:bold;color:#708096}nav .on{color:#1667d9}.page{display:none;position:fixed;inset:0;z-index:9999;overflow:auto;padding:22px;background:#f4f8fc}.head{display:flex;justify-content:space-between;align-items:center}.head h2{margin:3px 0}.close{width:42px;height:42px;border:0;border-radius:50%;font-size:24px}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:18px}.dow{text-align:center;color:#64748b;font-size:12px}.day{min-height:82px;padding:5px;border-radius:10px;background:#fff;font-size:13px}.event{border:2px solid #2379dc;background:#eaf5ff;cursor:pointer}.event img{display:block;width:100%;height:46px;object-fit:cover;border-radius:5px;margin-top:4px}.event small{display:block;color:#1259ae;font-size:9px;font-weight:bold}.detail{display:none;margin-top:16px;padding:14px;border-radius:14px;background:#fff}.detail img{float:left;width:110px;height:140px;object-fit:cover;border-radius:8px;margin-right:12px}.field{margin:14px 0}.field label{display:block;margin-bottom:6px;font-weight:bold}.field select{width:100%;padding:13px;border:1px solid #d7e0eb;border-radius:10px;font:inherit}.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mode{padding:12px;border:2px solid #d9e3ef;border-radius:12px;text-align:center}.mode input{accent-color:#1667d9}.find{width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:#1667d9;color:white;font:bold 16px Arial}.result{display:none;border-left:5px solid #2a9d68}.badge{display:inline-block;margin:6px 0;padding:4px 7px;border-radius:8px;background:#e9f7ef;color:#168155;font-size:12px;font-weight:bold}</style></head><body><header><small>부산 축제 귀갓길 도우미</small><h1>해수욕장 혼잡도</h1></header><main><p>해수욕장 핀을 눌러 혼잡도를 확인하세요.</p><div id="map"></div><section class="info"><h2 id="place">해수욕장을 선택하세요</h2><p id="desc">송정, 해운대, 광안리, 송도, 다대포의 예시 혼잡도를 확인할 수 있습니다.</p></section></main><nav><button id="schedule">▣<br>축제 일정</button><button class="on">⌖<br>혼잡도</button><button id="route">⌁<br>길찾기</button></nav><section class="page" id="festival"><div class="head"><div><small>예시 일정</small><h2>2026년 7월 부산 축제</h2></div><button class="close" id="closeFest">×</button></div><div class="cal" id="cal"></div><section class="detail" id="detail"><img src="assets/busan-sea-festival-poster.png"><b>부산 바다 축제</b><p>7월 25일~27일 · 광안리 해수욕장</p><p>바다와 음악, 야간 프로그램을 즐기는 축제를 가정한 예시 설명입니다.</p></section></section><section class="page" id="routePage"><div class="head"><div><small>예시 교통 데이터</small><h2>최적 귀갓길 안내</h2></div><button class="close" id="closeRoute">×</button></div><section class="panel"><p>혼잡도와 선택한 교통수단을 반영해 추천 경로를 확인하세요.</p><div class="field"><label>현재 위치</label><select id="start"><option>광안리 해수욕장</option><option>해운대 해수욕장</option><option>송정 해수욕장</option><option>송도 해수욕장</option><option>다대포 해수욕장</option></select></div><div class="field"><label>목적지</label><select id="end"><option>부산역</option><option>서면역</option><option>부산종합버스터미널</option><option>김해공항</option></select></div><div class="field"><label>이용할 교통수단</label><div class="modes"><label class="mode"><input type="radio" name="mode" value="지하철" checked> 🚇<br>지하철</label><label class="mode"><input type="radio" name="mode" value="버스"> 🚌<br>버스</label><label class="mode"><input type="radio" name="mode" value="혼합"> 🔁<br>혼합</label></div></div><button class="find" id="find">추천 경로 찾기</button></section><section class="result" id="result"><span class="badge">추천 경로</span><h2 id="routeTitle"></h2><p id="routeText"></p></section></section><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>const ps=[['송정 해수욕장',35.1796,129.1991,85],['해운대 해수욕장',35.1587,129.1604,72],['광안리 해수욕장',35.1531,129.1186,55],['송도 해수욕장',35.0754,129.0167,35],['다대포 해수욕장',35.0461,128.9664,18]],map=L.map('map').setView([35.12,129.08],10);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap 기여자'}).addTo(map);const icon=L.divIcon({className:'',html:'<div class="pin">🏖</div>',iconSize:[40,40],iconAnchor:[20,20]});ps.forEach(p=>L.marker([p[1],p[2]],{icon}).addTo(map).bindTooltip(p[0],{permanent:true,direction:'top'}).on('click',()=>{place.textContent=p[0]+' · '+p[3]+'%';desc.textContent='혼잡도는 기능 시연용 예시 수치입니다.'}));const c=document.querySelector('#cal'),w=['일','월','화','수','목','금','토'];w.forEach(x=>c.innerHTML+=`<div class="dow">${x}</div>`);for(let i=0;i<3;i++)c.innerHTML+='<div></div>';for(let d=1;d<32;d++){let e=[25,26,27].includes(d);c.innerHTML+=`<div class="day ${e?'event':''}">${d}${e?'<img src="assets/busan-sea-festival-poster.png"><small>부산 바다 축제</small>':''}</div>`}document.querySelectorAll('.event').forEach(x=>x.onclick=()=>detail.style.display='block');schedule.onclick=()=>festival.style.display='block';closeFest.onclick=()=>festival.style.display='none';route.onclick=()=>routePage.style.display='block';closeRoute.onclick=()=>routePage.style.display='none';find.onclick=()=>{const mode=document.querySelector('input[name=mode]:checked').value,s=start.value,e=end.value;routeTitle.textContent=`${s} → ${e}`;routeText.textContent=`${mode} 중심 경로를 추천합니다. 현재 해수욕장 혼잡도와 대중교통 예시 혼잡도를 반영해, 혼잡 구간을 피해 약 45분 소요로 안내합니다.`;result.style.display='block'};</script></body></html>
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>부산 축제 귀갓길</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding-bottom: 76px; background: #f4f8fc; color: #162944; font-family: Arial, "Malgun Gothic", sans-serif; }
+    header { padding: 20px; background: #0b3974; color: white; }
+    h1 { margin: 3px 0; }
+    main { max-width: 760px; margin: auto; padding: 16px; }
+    .screen { display: none; }
+    .screen.on { display: block; }
+    #crowdMap, #routeMap { height: 360px; overflow: hidden; border-radius: 18px; }
+    .box, .result, .detail { margin-top: 14px; padding: 14px; border-radius: 15px; background: white; }
+    .field { margin: 12px 0; }
+    .field input, .field select { width: 100%; padding: 12px; border: 1px solid #ccd7e5; border-radius: 9px; font: inherit; }
+    .find { width: 100%; padding: 13px; border: 0; border-radius: 10px; background: #1667d9; color: white; font-weight: bold; }
+    .result { display: none; border-left: 5px solid #1667d9; }
+    .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .weekday { text-align: center; color: #607086; font-size: 12px; }
+    .day { min-height: 74px; padding: 4px; border-radius: 8px; background: white; }
+    .event { border: 2px solid #2379dc; cursor: pointer; }
+    .event img { width: 100%; height: 40px; object-fit: cover; }
+    .detail { display: none; }
+    .detail.on { display: block; }
+    .detail img { float: left; width: 120px; height: 150px; margin-right: 12px; border-radius: 8px; object-fit: cover; }
+    nav { position: fixed; z-index: 5000; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-around; padding: 12px; background: white; box-shadow: 0 -2px 10px #1233; }
+    nav button { border: 0; background: none; color: #708096; font: inherit; }
+    nav button.on { color: #1667d9; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header><small>부산 축제 귀갓길 도우미</small><h1 id="pageTitle">해수욕장 혼잡도</h1></header>
+  <main>
+    <section id="crowd" class="screen on"><p>해수욕장 핀을 눌러 혼잡도를 확인하세요.</p><div id="crowdMap"></div><div class="box" id="crowdInfo">해수욕장을 선택하세요.</div></section>
+    <section id="festival" class="screen"><h2>2026년 7월 부산 축제 <small>(예시)</small></h2><div id="calendar" class="calendar"></div><section id="festivalDetail" class="detail"><img src="assets/busan-sea-festival-poster.png" alt="부산 바다 축제 포스터"><b>부산 바다 축제</b><p>7월 25일~27일 · 광안리 해수욕장</p><p>바다와 음악, 야간 프로그램을 즐기는 축제를 가정한 예시 설명입니다.</p></section></section>
+    <section id="directions" class="screen"><h2>최적 귀갓길 안내</h2><div class="box"><div class="field">현재 위치<select id="start"><option value="129.1186,35.1531">광안리 해수욕장</option><option value="129.1604,35.1587">해운대 해수욕장</option><option value="129.1991,35.1796">송정 해수욕장</option><option value="129.0167,35.0754">송도 해수욕장</option><option value="128.9664,35.0461">다대포 해수욕장</option></select></div><div class="field">목적지<input id="destination" placeholder="예: 부산역, 서면역, 김해공항"></div><button id="findRoute" class="find">추천 경로 찾기</button></div><div id="routeMap"></div><div id="routeResult" class="result"></div></section>
+  </main>
+  <nav><button data-screen="festival">▣<br>축제 일정</button><button class="on" data-screen="crowd">⌖<br>혼잡도</button><button data-screen="directions">⌁<br>길찾기</button></nav>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const beaches = [['송정',35.1796,129.1991,85],['해운대',35.1587,129.1604,72],['광안리',35.1531,129.1186,55],['송도',35.0754,129.0167,35],['다대포',35.0461,128.9664,18]];
+    const crowdMap = L.map('crowdMap').setView([35.12,129.08],10);
+    const routeMap = L.map('routeMap').setView([35.12,129.08],10);
+    [crowdMap, routeMap].forEach(map => L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap 기여자'}).addTo(map));
+    beaches.forEach(([name,lat,lng,rate]) => L.marker([lat,lng]).addTo(crowdMap).bindTooltip(name+' 해수욕장').on('click',()=>crowdInfo.textContent=`${name} 해수욕장 · 혼잡도 예시 ${rate}%`));
+    const known = { 부산역:[129.0403,35.1151], 서면역:[129.0595,35.1577], 김해공항:[128.9489,35.1796], 부산종합버스터미널:[129.0878,35.2508] };
+    let routeLine, routeMarkers=[];
+    let routeRequestId = 0;
+    function clearPreviousRoute() {
+      routeRequestId += 1;
+      if (routeLine) {
+        routeMap.removeLayer(routeLine);
+        routeLine = null;
+      }
+      routeMarkers.forEach(marker => routeMap.removeLayer(marker));
+      routeMarkers = [];
+      routeResult.style.display = 'none';
+      routeResult.textContent = '';
+    }
+    function showScreen(id) { document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id===id)); document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.screen===id)); pageTitle.textContent=id==='festival'?'축제 일정':id==='directions'?'최적 귀갓길 안내':'해수욕장 혼잡도'; if(id==='directions') setTimeout(()=>routeMap.invalidateSize(),100); }
+    document.querySelectorAll('nav button').forEach(button=>button.onclick=()=>showScreen(button.dataset.screen));
+    start.addEventListener('change', clearPreviousRoute);
+    destination.addEventListener('input', clearPreviousRoute);
+    ['일','월','화','수','목','금','토'].forEach(day=>calendar.insertAdjacentHTML('beforeend',`<div class="weekday">${day}</div>`));
+    for(let i=0;i<3;i++) calendar.insertAdjacentHTML('beforeend','<div></div>');
+    for(let day=1;day<=31;day++) calendar.insertAdjacentHTML('beforeend',`<div class="day ${[25,26,27].includes(day)?'event':''}">${day}${[25,26,27].includes(day)?'<img src="assets/busan-sea-festival-poster.png" alt="축제 포스터">':''}</div>`);
+    calendar.onclick = event => { if(event.target.closest('.event')) festivalDetail.classList.toggle('on'); };
+    async function findDestination(text) { if(known[text]) return known[text]; const response=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=kr&q='+encodeURIComponent(text+', 부산')); const data=await response.json(); return data[0]?[+data[0].lon,+data[0].lat]:null; }
+    findRoute.onclick = async () => { const text=destination.value.trim(); const startPoint=start.value.split(',').map(Number); if(!text) return; clearPreviousRoute(); const currentRequestId = routeRequestId; routeResult.style.display='block'; routeResult.textContent='경로를 찾는 중입니다.'; const endPoint=await findDestination(text); if(currentRequestId !== routeRequestId) return; if(!endPoint){routeResult.textContent='목적지를 찾지 못했습니다.';return;} try { const response=await fetch(`https://router.project-osrm.org/route/v1/driving/${startPoint.join(',')};${endPoint.join(',')}?overview=full&geometries=geojson`); const data=await response.json(); if(currentRequestId !== routeRequestId) return; if(data.code!=='Ok') throw Error(); routeLine=L.geoJSON(data.routes[0].geometry,{style:{color:'#0066ff',weight:9,opacity:1}}).addTo(routeMap); routeResult.textContent=`실제 도로 경로 · 약 ${Math.round(data.routes[0].duration/60)}분`; } catch { if(currentRequestId !== routeRequestId) return; routeLine=L.polyline([[startPoint[1],startPoint[0]],[endPoint[1],endPoint[0]]],{color:'#0066ff',weight:9,opacity:1}).addTo(routeMap); routeResult.textContent='경로 서비스 연결이 지연되어 출발지와 도착지를 잇는 안내선을 표시했습니다.'; } routeLine.bringToFront(); routeMarkers=[L.marker([startPoint[1],startPoint[0]]).addTo(routeMap).bindPopup('출발지'),L.marker([endPoint[1],endPoint[0]]).addTo(routeMap).bindPopup('도착지')]; routeMap.invalidateSize(); routeMap.fitBounds(routeLine.getBounds(),{padding:[45,45]}); };
+  </script>
+</body>
+</html>
