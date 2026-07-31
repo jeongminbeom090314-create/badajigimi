@@ -8,22 +8,37 @@
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; padding-bottom: 76px; background: #f4f8fc; color: #162944; font-family: Arial, "Malgun Gothic", sans-serif; }
-    header { padding: 20px; background: #0b3974; color: white; }
+    header { padding: 16px 20px 20px; background: #0b3974; color: white; }
+    .app-name { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -1px; color: #7ee0ff; }
     h1 { margin: 3px 0; }
     main { max-width: 760px; margin: auto; padding: 16px; }
     .screen { display: none; }
     .screen.on { display: block; }
     #crowdMap, #routeMap { height: 360px; overflow: hidden; border-radius: 18px; }
+    .crowd-pin { width: 38px; height: 38px; border: 4px solid white; border-radius: 50% 50% 50% 0; box-shadow: 0 3px 10px #1236; transform: rotate(-45deg); }
+    .crowd-pin.red { background: #ed4b46; }
+    .crowd-pin.orange { background: #fa8b24; }
+    .crowd-pin.yellow { background: #e1ad00; }
+    .crowd-pin.green { background: #279557; }
+    .crowd-pin.blue { background: #2870be; }
+    .crowd-legend { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 12px; color: #53647b; font-size: 10px; text-align: center; }
+    .crowd-legend i { display: block; width: 11px; height: 11px; margin: 0 auto 3px; border-radius: 50%; }
+    .crowd-legend i.crowd-pin { width: 11px; height: 11px; border: 0; border-radius: 50%; box-shadow: none; transform: none; }
+    .crowd-note { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #eaf2fc; color: #405673; font-size: 12px; line-height: 1.5; }
     .box, .result, .detail { margin-top: 14px; padding: 14px; border-radius: 15px; background: white; }
     .field { margin: 12px 0; }
     .field input, .field select { width: 100%; padding: 12px; border: 1px solid #ccd7e5; border-radius: 9px; font: inherit; }
     .find { width: 100%; padding: 13px; border: 0; border-radius: 10px; background: #1667d9; color: white; font-weight: bold; }
     .result { display: none; border-left: 5px solid #1667d9; }
+    .calendar-controls { display:flex; gap:8px; margin:10px 0; }
+    .calendar-controls select { padding:10px; border:1px solid #ccd7e5; border-radius:9px; font:inherit; background:white; }
+    .festival-note { color:#607086; font-size:13px; margin:0 0 12px; }
     .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
     .weekday { text-align: center; color: #607086; font-size: 12px; }
     .day { min-height: 74px; padding: 4px; border-radius: 8px; background: white; }
     .event { border: 2px solid #2379dc; cursor: pointer; }
-    .event img { width: 100%; height: 40px; object-fit: cover; }
+    .event img { width: 100%; height: 40px; object-fit: cover; border-radius:4px; display:block; margin-top:3px; }
+    .event-title { display:block; font-size:10px; color:#0c4f9f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .detail { display: none; }
     .detail.on { display: block; }
     .detail img { float: left; width: 120px; height: 150px; margin-right: 12px; border-radius: 8px; object-fit: cover; }
@@ -33,11 +48,11 @@
   </style>
 </head>
 <body>
-  <header><small>부산 축제 귀갓길 도우미</small><h1 id="pageTitle">해수욕장 혼잡도</h1></header>
+  <header><p class="app-name">BUster</p><small>부산 축제 귀갓길 도우미</small><h1 id="pageTitle">해수욕장 혼잡도</h1></header>
   <main>
-    <section id="crowd" class="screen on"><p>해수욕장 핀을 눌러 혼잡도를 확인하세요.</p><div id="crowdMap"></div><div class="box" id="crowdInfo">해수욕장을 선택하세요.</div></section>
-    <section id="festival" class="screen"><h2>2026년 7월 부산 축제 <small>(예시)</small></h2><div id="calendar" class="calendar"></div><section id="festivalDetail" class="detail"><img src="assets/busan-sea-festival-poster.png" alt="부산 바다 축제 포스터"><b>부산 바다 축제</b><p>7월 25일~27일 · 광안리 해수욕장</p><p>바다와 음악, 야간 프로그램을 즐기는 축제를 가정한 예시 설명입니다.</p></section></section>
-    <section id="directions" class="screen"><h2>최적 귀갓길 안내</h2><div class="box"><div class="field">현재 위치<select id="start"><option value="129.1186,35.1531">광안리 해수욕장</option><option value="129.1604,35.1587">해운대 해수욕장</option><option value="129.1991,35.1796">송정 해수욕장</option><option value="129.0167,35.0754">송도 해수욕장</option><option value="128.9664,35.0461">다대포 해수욕장</option></select></div><div class="field">목적지<input id="destination" placeholder="예: 부산역, 서면역, 김해공항"></div><button id="findRoute" class="find">추천 경로 찾기</button></div><div id="routeMap"></div><div id="routeResult" class="result"></div></section>
+    <section id="crowd" class="screen on"><p>해수욕장 핀을 눌러 혼잡도를 확인하세요.</p><div id="crowdMap"></div><div class="crowd-legend"><span><i class="crowd-pin red"></i>80~100%<br>매우 혼잡</span><span><i class="crowd-pin orange"></i>60~79%<br>혼잡</span><span><i class="crowd-pin yellow"></i>40~59%<br>보통</span><span><i class="crowd-pin green"></i>20~39%<br>여유</span><span><i class="crowd-pin blue"></i>0~19%<br>한산</span></div><p class="crowd-note"><b>혼잡도 산정 예시</b> · 해수욕장 인근 인파, 교통편 이용량, 시간대를 함께 반영해 0~100%로 환산한 예시 수치입니다.</p></section>
+    <section id="festival" class="screen"><h2 id="calendarTitle">부산 축제 일정 <small>(예시)</small></h2><div class="calendar-controls"><select id="festivalYear" aria-label="연도 선택"><option value="2016">2016년</option><option value="2017">2017년</option><option value="2018">2018년</option><option value="2019">2019년</option><option value="2020">2020년</option><option value="2021">2021년</option><option value="2022">2022년</option><option value="2023">2023년</option><option value="2024">2024년</option><option value="2025">2025년</option><option value="2026" selected>2026년</option></select><select id="festivalMonth" aria-label="월 선택"></select></div><p class="festival-note">모든 일정·설명·포스터는 기능 시연을 위해 만든 예시입니다.</p><div id="calendar" class="calendar"></div><section id="festivalDetail" class="detail"><img id="festivalPoster" src="assets/busan-sea-festival-poster.png" alt="축제 포스터"><b id="festivalName"></b><p id="festivalMeta"></p><p id="festivalDescription"></p></section></section>
+    <section id="directions" class="screen"><h2>최적 귀갓길 안내</h2><div class="box"><div class="field">현재 위치<select id="start"><option value="129.1186,35.1531">광안리 해수욕장</option><option value="129.1604,35.1587">해운대 해수욕장</option><option value="129.1991,35.1796">송정 해수욕장</option><option value="129.0167,35.0754">송도 해수욕장</option><option value="128.9664,35.0461">다대포 해수욕장</option></select></div><div class="field">목적지<input id="destination" placeholder="예: 부산역, 서면역, 김해공항"></div><div class="field">이동 수단<select id="travelMode"><option value="bus">버스</option><option value="subway">지하철</option><option value="car">자가용</option><option value="walk">도보</option></select></div><button id="findRoute" class="find">추천 경로 찾기</button></div><div id="routeMap"></div><div id="routeResult" class="result"></div></section>
   </main>
   <nav><button data-screen="festival">▣<br>축제 일정</button><button class="on" data-screen="crowd">⌖<br>혼잡도</button><button data-screen="directions">⌁<br>길찾기</button></nav>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -46,7 +61,12 @@
     const crowdMap = L.map('crowdMap').setView([35.12,129.08],10);
     const routeMap = L.map('routeMap').setView([35.12,129.08],10);
     [crowdMap, routeMap].forEach(map => L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap 기여자'}).addTo(map));
-    beaches.forEach(([name,lat,lng,rate]) => L.marker([lat,lng]).addTo(crowdMap).bindTooltip(name+' 해수욕장').on('click',()=>crowdInfo.textContent=`${name} 해수욕장 · 혼잡도 예시 ${rate}%`));
+    const crowdColor = rate => rate >= 80 ? 'red' : rate >= 60 ? 'orange' : rate >= 40 ? 'yellow' : rate >= 20 ? 'green' : 'blue';
+    beaches.forEach(([name,lat,lng,rate]) => {
+      const color = crowdColor(rate);
+      const icon = L.divIcon({ className: '', html: `<div class="crowd-pin ${color}"></div>`, iconSize: [38,38], iconAnchor: [19,38] });
+      L.marker([lat,lng], { icon }).addTo(crowdMap).bindTooltip(name+' 해수욕장').bindPopup(`<b>${name} 해수욕장</b><br>혼잡도 예시 ${rate}%`);
+    });
     const known = { 부산역:[129.0403,35.1151], 서면역:[129.0595,35.1577], 김해공항:[128.9489,35.1796], 부산종합버스터미널:[129.0878,35.2508] };
     let routeLine, routeMarkers=[];
     let routeRequestId = 0;
@@ -65,12 +85,47 @@
     document.querySelectorAll('nav button').forEach(button=>button.onclick=()=>showScreen(button.dataset.screen));
     start.addEventListener('change', clearPreviousRoute);
     destination.addEventListener('input', clearPreviousRoute);
-    ['일','월','화','수','목','금','토'].forEach(day=>calendar.insertAdjacentHTML('beforeend',`<div class="weekday">${day}</div>`));
-    for(let i=0;i<3;i++) calendar.insertAdjacentHTML('beforeend','<div></div>');
-    for(let day=1;day<=31;day++) calendar.insertAdjacentHTML('beforeend',`<div class="day ${[25,26,27].includes(day)?'event':''}">${day}${[25,26,27].includes(day)?'<img src="assets/busan-sea-festival-poster.png" alt="축제 포스터">':''}</div>`);
-    calendar.onclick = event => { if(event.target.closest('.event')) festivalDetail.classList.toggle('on'); };
+    travelMode.addEventListener('change', clearPreviousRoute);
+    const festivalSamples = [
+      [1,10,'부산 겨울빛 축제','광복동 일대','따뜻한 조명 산책과 거리 공연을 즐기는 겨울 축제 예시입니다.','assets/festival-winter-poster.png'],
+      [2,14,'영도 바다초롱 축제','영도 흰여울 일대','바닷길을 따라 등불 장식과 체험 부스를 만나는 축제 예시입니다.','assets/festival-winter-poster.png'],
+      [3,22,'낙동강 봄꽃 축제','대저생태공원','봄꽃 풍경과 피크닉 프로그램을 함께 즐기는 축제 예시입니다.','assets/festival-spring-poster.png'],
+      [4,12,'오륙도 바람 축제','오륙도 해맞이공원','바다 전망을 배경으로 펼쳐지는 바람 연 만들기 축제 예시입니다.','assets/festival-spring-poster.png'],
+      [5,18,'기장 바다음악 축제','기장 연화리','지역 음악가와 해안 산책을 주제로 한 축제 예시입니다.','assets/busan-sea-festival-poster.png'],
+      [6,8,'송정 서핑 페스티벌','송정 해수욕장','초보 서핑 체험과 바다 안전 프로그램을 담은 축제 예시입니다.','assets/busan-sea-festival-poster.png'],
+      [7,25,'부산 바다 축제','광안리 해수욕장','바다와 음악, 야간 프로그램을 즐기는 축제를 가정한 예시 설명입니다.','assets/busan-sea-festival-poster.png'],
+      [8,16,'다대포 노을 축제','다대포 해수욕장','노을 감상과 야외 공연을 중심으로 한 여름 축제 예시입니다.','assets/busan-sea-festival-poster.png'],
+      [9,20,'감천 예술골목 축제','감천문화마을','골목 전시와 창작 체험을 즐기는 문화 축제 예시입니다.','assets/festival-autumn-poster.png'],
+      [10,17,'광안리 불꽃 축제','광안리 해수욕장','광안대교를 배경으로 불꽃과 공연을 감상하는 축제 예시입니다.','assets/festival-autumn-poster.png'],
+      [11,7,'송도 바다산책 축제','송도해수욕장','해안 산책과 야간 조명을 결합한 축제 예시입니다.','assets/festival-winter-poster.png'],
+      [12,24,'부산 겨울바다 마켓','부산항 북항','겨울 바다 풍경과 소규모 마켓을 즐기는 축제 예시입니다.','assets/festival-winter-poster.png']
+    ];
+    for(let month=1;month<=12;month++) festivalMonth.insertAdjacentHTML('beforeend',`<option value="${month}">${month}월</option>`);
+    festivalMonth.value = '7';
+    let openedFestival = '';
+    function renderCalendar() {
+      const year = Number(festivalYear.value), month = Number(festivalMonth.value);
+      calendarTitle.innerHTML = `${year}년 ${month}월 부산 축제 <small>(예시)</small>`;
+      calendar.innerHTML = '';
+      festivalDetail.classList.remove('on'); openedFestival = '';
+      ['일','월','화','수','목','금','토'].forEach(day=>calendar.insertAdjacentHTML('beforeend',`<div class="weekday">${day}</div>`));
+      for(let i=0;i<new Date(year,month-1,1).getDay();i++) calendar.insertAdjacentHTML('beforeend','<div></div>');
+      const events = festivalSamples.filter(item=>item[0]===month);
+      const days = new Date(year,month,0).getDate();
+      for(let day=1;day<=days;day++) {
+        const item = events.find(eventItem=>eventItem[1]===day);
+        calendar.insertAdjacentHTML('beforeend',`<div class="day ${item?'event':''}" ${item?`data-festival="${festivalSamples.indexOf(item)}"`:''}>${day}${item?`<img src="${item[5]}" alt="${item[2]} 예시 포스터"><span class="event-title">${item[2]}</span>`:''}</div>`);
+      }
+    }
+    calendar.onclick = clickEvent => {
+      const tile = clickEvent.target.closest('.event'); if(!tile) return;
+      const index = Number(tile.dataset.festival), item = festivalSamples[index], key = `${festivalYear.value}-${index}`;
+      if(openedFestival===key) { festivalDetail.classList.remove('on'); openedFestival=''; return; }
+      festivalPoster.src=item[5]; festivalPoster.alt=`${item[2]} 예시 포스터`; festivalName.textContent=item[2]; festivalMeta.textContent=`${festivalYear.value}년 ${item[0]}월 ${item[1]}일 · ${item[3]} (예시)`; festivalDescription.textContent=item[4]; festivalDetail.classList.add('on'); openedFestival=key;
+    };
+    festivalYear.onchange = renderCalendar; festivalMonth.onchange = renderCalendar; renderCalendar();
     async function findDestination(text) { if(known[text]) return known[text]; const response=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=kr&q='+encodeURIComponent(text+', 부산')); const data=await response.json(); return data[0]?[+data[0].lon,+data[0].lat]:null; }
-    findRoute.onclick = async () => { const text=destination.value.trim(); const startPoint=start.value.split(',').map(Number); if(!text) return; clearPreviousRoute(); const currentRequestId = routeRequestId; routeResult.style.display='block'; routeResult.textContent='경로를 찾는 중입니다.'; const endPoint=await findDestination(text); if(currentRequestId !== routeRequestId) return; if(!endPoint){routeResult.textContent='목적지를 찾지 못했습니다.';return;} try { const response=await fetch(`https://router.project-osrm.org/route/v1/driving/${startPoint.join(',')};${endPoint.join(',')}?overview=full&geometries=geojson`); const data=await response.json(); if(currentRequestId !== routeRequestId) return; if(data.code!=='Ok') throw Error(); routeLine=L.geoJSON(data.routes[0].geometry,{style:{color:'#0066ff',weight:9,opacity:1}}).addTo(routeMap); routeResult.textContent=`실제 도로 경로 · 약 ${Math.round(data.routes[0].duration/60)}분`; } catch { if(currentRequestId !== routeRequestId) return; routeLine=L.polyline([[startPoint[1],startPoint[0]],[endPoint[1],endPoint[0]]],{color:'#0066ff',weight:9,opacity:1}).addTo(routeMap); routeResult.textContent='경로 서비스 연결이 지연되어 출발지와 도착지를 잇는 안내선을 표시했습니다.'; } routeLine.bringToFront(); routeMarkers=[L.marker([startPoint[1],startPoint[0]]).addTo(routeMap).bindPopup('출발지'),L.marker([endPoint[1],endPoint[0]]).addTo(routeMap).bindPopup('도착지')]; routeMap.invalidateSize(); routeMap.fitBounds(routeLine.getBounds(),{padding:[45,45]}); };
+    findRoute.onclick = async () => { const text=destination.value.trim(); const startPoint=start.value.split(',').map(Number), mode=travelMode.value; if(!text) return; clearPreviousRoute(); const currentRequestId = routeRequestId; routeResult.style.display='block'; routeResult.textContent='경로를 찾는 중입니다.'; const endPoint=await findDestination(text); if(currentRequestId !== routeRequestId) return; if(!endPoint){routeResult.textContent='목적지를 찾지 못했습니다.';return;} try { const response=await fetch(`https://router.project-osrm.org/route/v1/driving/${startPoint.join(',')};${endPoint.join(',')}?overview=full&geometries=geojson`); const data=await response.json(); if(currentRequestId !== routeRequestId) return; if(data.code!=='Ok') throw Error(); const route=data.routes[0], km=route.distance/1000; const estimates={bus:Math.max(12,Math.round(km/18*60+8)),subway:Math.max(12,Math.round(km/28*60+10)),car:Math.max(8,Math.round(route.duration/60*1.35+5)),walk:Math.max(5,Math.round(km/4.2*60))}; const labels={bus:'버스',subway:'지하철',car:'자가용',walk:'도보'}; const colors={bus:'#17a05d',subway:'#8a46c7',car:'#0066ff',walk:'#9c5b00'}; routeLine=L.geoJSON(route.geometry,{style:{color:colors[mode],weight:9,opacity:1}}).addTo(routeMap); routeResult.textContent=`${labels[mode]} 추천 경로 · ${km.toFixed(1)}km · 예상 약 ${estimates[mode]}분 (예시)`; } catch { if(currentRequestId !== routeRequestId) return; routeLine=L.polyline([[startPoint[1],startPoint[0]],[endPoint[1],endPoint[0]]],{color:'#0066ff',weight:9,opacity:1}).addTo(routeMap); routeResult.textContent='경로 서비스 연결이 지연되어 출발지와 도착지를 잇는 안내선을 표시했습니다.'; } routeLine.bringToFront(); routeMarkers=[L.marker([startPoint[1],startPoint[0]]).addTo(routeMap).bindPopup('출발지'),L.marker([endPoint[1],endPoint[0]]).addTo(routeMap).bindPopup('도착지')]; routeMap.invalidateSize(); routeMap.fitBounds(routeLine.getBounds(),{padding:[45,45]}); };
   </script>
 </body>
 </html>
